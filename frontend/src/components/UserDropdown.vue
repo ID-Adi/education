@@ -2,75 +2,75 @@
   <Dropdown :options="userDropdownOptions" class="p-2">
     <template v-slot="{ open }">
       <button
-        class="flex h-12 py-2 items-center rounded-md duration-300 ease-in-out"
+        class="flex h-12 items-center rounded-md py-2 transition-all duration-300 ease-in-out"
         :class="
           isCollapsed
-            ? 'px-0 w-auto'
+            ? 'w-auto px-0'
             : open
-            ? 'bg-white shadow-sm px-2 w-52'
-            : 'hover:bg-gray-200 px-2 w-52'
+            ? 'w-full bg-primary-50 px-2 shadow-soft'
+            : 'w-full px-2 hover:bg-primary-50/60'
         "
       >
-        <div class="w-8 h-8 rounded-full flex items-center justify-center">
+        <div
+          class="flex h-9 w-9 items-center justify-center rounded-full bg-primary-50 ring-1 ring-primary-100"
+        >
           <Avatar
             v-if="educationSettings?.logo"
             :image="educationSettings?.logo"
             shape="circle"
-            size="xl"
+            size="lg"
           />
-          <School v-else />
+          <School v-else class="h-5 w-5 text-primary-600" />
         </div>
         <div
-          class="flex flex-1 flex-col text-left duration-300 ease-in-out"
+          class="flex flex-1 flex-col text-left transition-all duration-300 ease-in-out"
           :class="
             isCollapsed
-              ? 'opacity-0 ml-0 w-0 overflow-hidden'
-              : 'opacity-100 ml-2 w-auto'
+              ? 'ml-0 w-0 overflow-hidden opacity-0'
+              : 'ml-2 w-auto opacity-100'
           "
         >
-          <div class="text-base font-medium text-gray-900 leading-none">
-            {{ educationSettings?.name || 'Education' }}
+          <div class="truncate text-sm font-semibold leading-tight text-gray-900">
+            {{ educationSettings?.name || 'Portal Siswa' }}
           </div>
-          <div class="mt-1 text-sm text-gray-700 leading-none">
+          <div class="mt-0.5 truncate text-xs leading-tight text-gray-500">
             {{ user.data.full_name }}
           </div>
         </div>
 
         <div
-          class="duration-300 ease-in-out"
+          class="transition-all duration-300 ease-in-out"
           :class="
             isCollapsed
-              ? 'opacity-0 ml-0 w-0 overflow-hidden'
-              : 'opacity-100 ml-2 w-auto'
+              ? 'ml-0 w-0 overflow-hidden opacity-0'
+              : 'ml-2 w-auto opacity-100'
           "
         >
           <FeatherIcon
             name="chevron-down"
-            class="h-4 w-4 text-gray-600"
+            class="h-4 w-4 text-gray-500"
             aria-hidden="true"
           />
         </div>
       </button>
     </template>
   </Dropdown>
-
-  <ProfileModal />
 </template>
 
 <script setup>
 import { Dropdown, FeatherIcon, Avatar } from 'frappe-ui'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/user'
-import { provide, ref } from 'vue'
-import ProfileModal from '@/components/ProfileModal.vue'
+import { inject } from 'vue'
 import { School } from 'lucide-vue-next'
 
 const { user } = usersStore()
 const { logout } = sessionStore()
+
 defineOptions({
   inheritAttrs: false,
 })
-const props = defineProps({
+defineProps({
   isCollapsed: {
     type: Boolean,
     default: false,
@@ -78,18 +78,20 @@ const props = defineProps({
   educationSettings: {},
 })
 
-const showProfileDialog = ref(false)
-provide('showProfileDialog', showProfileDialog)
+// Inject dari App.vue (root provider)
+const showProfileDialog = inject('showProfileDialog')
 
 const userDropdownOptions = [
   {
     icon: 'user',
-    label: 'Profile',
-    onClick: () => (showProfileDialog.value = true),
+    label: 'Profil',
+    onClick: () => {
+      if (showProfileDialog) showProfileDialog.value = true
+    },
   },
   {
     icon: 'log-out',
-    label: 'Log out',
+    label: 'Keluar',
     onClick: () => logout.submit(),
   },
 ]

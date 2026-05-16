@@ -1,14 +1,22 @@
 <template>
   <div>
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-5">
       <div v-for="section in allFields" :key="section.section">
-        <div class="grid grid-cols-3 gap-4">
+        <h4
+          v-if="section.title"
+          class="mb-2 text-xs font-semibold uppercase tracking-wide text-primary-700"
+        >
+          {{ section.title }}
+        </h4>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div
             v-for="field in section.fields"
             :key="field.name"
             :class="field.hidden && 'hidden'"
           >
-            <div class="mb-2 text-sm text-gray-600">{{ field.label }}</div>
+            <div class="mb-1.5 text-sm font-medium text-gray-700">
+              {{ field.label }}
+            </div>
             <FormControl
               :type="field.type"
               v-model="updatedStudentProfile[field.name]"
@@ -23,8 +31,8 @@
 </template>
 
 <script setup>
-import { FormControl, ErrorMessage } from 'frappe-ui'
-import { onMounted, reactive, ref, computed, watch } from 'vue'
+import { FormControl } from 'frappe-ui'
+import { computed } from 'vue'
 
 const props = defineProps({
   updatedStudentProfile: {
@@ -38,22 +46,23 @@ const props = defineProps({
 
 const allFields = computed(() => [
   {
-    section: 'section 1',
+    section: 'akademik',
+    title: 'Informasi Akademik',
     fields: [
       {
-        label: 'Student ID',
+        label: 'ID Siswa',
         name: 'name',
         type: 'data',
         readonly: true,
       },
       {
-        label: 'Joining Date',
+        label: 'Tanggal Bergabung',
         name: 'joining_date',
         type: 'data',
         readonly: true,
       },
       {
-        label: 'Email ID',
+        label: 'Email',
         name: 'email_id',
         type: 'data',
         readonly: true,
@@ -61,22 +70,23 @@ const allFields = computed(() => [
     ],
   },
   {
-    section: 'section 2',
+    section: 'nama',
+    title: 'Nama Lengkap',
     fields: [
       {
-        label: 'First Name',
+        label: 'Nama Depan',
         name: 'first_name',
         type: 'data',
         readonly: props.editMode,
       },
       {
-        label: 'Middle Name',
+        label: 'Nama Tengah',
         name: 'middle_name',
         type: 'data',
         readonly: props.editMode,
       },
       {
-        label: 'Last Name',
+        label: 'Nama Belakang',
         name: 'last_name',
         type: 'data',
         readonly: props.editMode,
@@ -84,22 +94,23 @@ const allFields = computed(() => [
     ],
   },
   {
-    section: 'section 3',
+    section: 'pribadi',
+    title: 'Data Pribadi',
     fields: [
       {
-        label: 'Mobile Number',
+        label: 'Nomor HP',
         name: 'student_mobile_number',
         type: 'data',
         readonly: props.editMode,
       },
       {
-        label: 'Date Of Birth',
+        label: 'Tanggal Lahir',
         name: 'date_of_birth',
         type: 'data',
         readonly: props.editMode,
       },
       {
-        label: 'Gender',
+        label: 'Jenis Kelamin',
         name: 'gender',
         type: 'data',
         readonly: props.editMode,
@@ -107,16 +118,17 @@ const allFields = computed(() => [
     ],
   },
   {
-    section: 'section 4',
+    section: 'tambahan',
+    title: 'Informasi Tambahan',
     fields: [
       {
-        label: 'Blood Group',
+        label: 'Golongan Darah',
         name: 'blood_group',
         type: 'data',
         readonly: props.editMode,
       },
       {
-        label: 'Nationality',
+        label: 'Kewarganegaraan',
         name: 'nationality',
         type: 'data',
         readonly: props.editMode,

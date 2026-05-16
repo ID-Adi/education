@@ -2,22 +2,29 @@
   <div>
     <Dialog
       :options="{
-        title: 'Pay Fees',
-        actions: [{ label: 'Save', variant: 'solid' }],
+        title: 'Bayar Tagihan',
       }"
       :modelValue="modelValue"
       @update:modelValue="emits('update:modelValue', $event)"
     >
       <template #body-content>
-        <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-5">
           <div v-for="section in allFields" :key="section.section">
-            <div class="grid grid-cols-2 gap-4">
+            <h4
+              v-if="section.title"
+              class="mb-2 text-xs font-semibold uppercase tracking-wide text-primary-700"
+            >
+              {{ section.title }}
+            </h4>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div
                 v-for="field in section.fields"
                 :key="field.name"
-                :class="field.hidden && 'hidden'"
+                :class="[field.hidden && 'hidden', field.full && 'md:col-span-2']"
               >
-                <div class="mb-2 text-sm text-gray-600">{{ field.label }}</div>
+                <div class="mb-1.5 text-sm font-medium text-gray-700">
+                  {{ field.label }}
+                </div>
                 <FormControl
                   v-if="
                     field.name === 'mobile_number' || field.name === 'email'
@@ -38,13 +45,13 @@
                 />
                 <ErrorMessage
                   v-if="field.name === 'mobile_number' && !isMobilePresent"
-                  message="Mobile number is required"
-                  class="pt-2"
+                  message="Nomor HP wajib diisi"
+                  class="pt-1.5"
                 />
                 <ErrorMessage
                   v-if="field.name === 'email' && !isEmailPresent"
-                  message="Email is Required"
-                  class="pt-2"
+                  message="Email wajib diisi"
+                  class="pt-1.5"
                 />
               </div>
             </div>
@@ -54,13 +61,14 @@
       <template #actions="{ close }">
         <div class="flex flex-row-reverse gap-2">
           <Button
-            class="w-48 h-7"
+            class="!h-9 !bg-primary-500 hover:!bg-primary-600"
             variant="solid"
             @click="openPaymentGateway(close)"
             icon-left="external-link"
             :loading="paymentOptions.loading"
-            label="Proceed to Payment"
+            label="Lanjut ke Pembayaran"
           />
+          <Button label="Batal" @click="close" />
         </div>
       </template>
     </Dialog>
@@ -69,7 +77,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { FormControl, Dialog, createResource, ErrorMessage } from 'frappe-ui'
-import { createToast } from '../utils'
+import { errorToast } from '../utils'
 
 const props = defineProps({
   modelValue: {
@@ -95,7 +103,7 @@ onMounted(() => {
 
 const paymentOptions = createResource({
   url: 'education.education.billing.get_payment_options',
-  makeParams(values) {
+  makeParams() {
     return {
       doctype: 'Sales Invoice',
       docname: props.row.invoice,
@@ -125,7 +133,6 @@ function openPaymentGateway(close) {
         data.handler = (response) => {
           handleSuccess(response, close)
         }
-
         let rzp = new Razorpay(data)
         rzp.open()
         rzp.on('payment.failed', (response) => handleFailure(response))
@@ -145,7 +152,6 @@ function validateFields() {
   if (!billingDetails.email) {
     isEmailPresent.value = false
   }
-
   if (billingDetails.mobile_number && !billingDetails.email) {
     isMobilePresent.value = true
     isEmailPresent.value = false
@@ -168,7 +174,7 @@ function handleSuccess(response, close) {
       billing_details: billingDetails,
     },
     {
-      onSuccess(data) {
+      onSuccess() {
         close()
         emits('success')
       },
@@ -196,15 +202,9 @@ function handleFailure(response) {
 
 function showError(err) {
   console.log(err)
-  createToast({
-    message: 'Something went wrong',
-    icon: 'x',
-    iconClasses: 'text-red-600',
-  })
+  errorToast('Terjadi kesalahan')
 }
 
-// const isMobilePresent = computed(() => billingDetails.mobile_number ? true : false)
-// const isEmailPresent = computed(() => billingDetails.email ? true : false)
 const isMobilePresent = ref(true)
 const isEmailPresent = ref(true)
 
@@ -225,77 +225,27 @@ const billingDetails = reactive({
 
 const allFields = [
   {
-    section: 'Student Details',
+    section: 'student',
+    title: 'Data Siswa',
     fields: [
-      {
-        label: 'Student',
-        name: 'student',
-        type: 'data',
-        readonly: true,
-      },
-      {
-        label: 'Student',
-        name: 'id',
-        type: 'data',
-        readonly: true,
-      },
-      {
-        label: 'Amount',
-        name: 'amount',
-        type: 'data',
-        readonly: true,
-      },
-      {
-        label: 'Program',
-        name: 'program',
-        type: 'data',
-        readonly: true,
-      },
-      {
-        label: 'Mobile Number',
-        name: 'mobile_number',
-        type: 'data',
-      },
-      {
-        label: 'Email',
-        name: 'email',
-        type: 'data',
-      },
+      { label: 'Nama Siswa', name: 'student', type: 'data', readonly: true },
+      { label: 'ID Siswa', name: 'id', type: 'data', readonly: true },
+      { label: 'Jumlah', name: 'amount', type: 'data', readonly: true },
+      { label: 'Program', name: 'program', type: 'data', readonly: true },
+      { label: 'Nomor HP', name: 'mobile_number', type: 'data', placeholder: 'Contoh: 08123456789' },
+      { label: 'Email', name: 'email', type: 'data', placeholder: 'nama@email.com' },
     ],
   },
   {
-    section: 'Student Address',
+    section: 'address',
+    title: 'Alamat Siswa',
     fields: [
-      {
-        label: 'Address Line 1',
-        name: 'address_line_1',
-        type: 'data',
-      },
-      {
-        label: 'Address Line 2',
-        name: 'address_line_2',
-        type: 'data',
-      },
-      {
-        label: 'City',
-        name: 'city',
-        type: 'data',
-      },
-      {
-        label: 'State',
-        name: 'state',
-        type: 'data',
-      },
-      {
-        label: 'Country',
-        name: 'country',
-        type: 'data',
-      },
-      {
-        label: 'Pincode',
-        name: 'pincode',
-        type: 'data',
-      },
+      { label: 'Alamat 1', name: 'address_line_1', type: 'data', full: true },
+      { label: 'Alamat 2', name: 'address_line_2', type: 'data', full: true },
+      { label: 'Kota', name: 'city', type: 'data' },
+      { label: 'Provinsi', name: 'state', type: 'data' },
+      { label: 'Negara', name: 'country', type: 'data' },
+      { label: 'Kode Pos', name: 'pincode', type: 'data' },
     ],
   },
 ]

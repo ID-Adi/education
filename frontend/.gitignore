@@ -3,4 +3,10 @@ node_modules
 dist
 dist-ssr
 *.local
-node_modules
+
+# Auto-generated TypeScript declaration files (unplugin-auto-import / unplugin-vue-components)
+auto-imports.d.ts
+components.d.ts
+
+# Vite cache
+.vite

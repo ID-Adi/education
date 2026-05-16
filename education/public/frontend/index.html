@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="/assets/education/frontend/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Frappe Education</title>
-    <script type="module" crossorigin src="/assets/education/frontend/assets/index.5fb23331.js"></script>
-    <link rel="modulepreload" href="/assets/education/frontend/assets/frappe-ui.cf491ab7.js">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0EA5E9" />
+    <title>Portal Siswa</title>
+    <script type="module" crossorigin src="/assets/education/frontend/assets/index.d35de51c.js"></script>
+    <link rel="modulepreload" href="/assets/education/frontend/assets/frappe-ui.094d2dcd.js">
     <link rel="stylesheet" href="/assets/education/frontend/assets/frappe-ui.005832b0.css">
-    <link rel="stylesheet" href="/assets/education/frontend/assets/index.570170c2.css">
+    <link rel="stylesheet" href="/assets/education/frontend/assets/index.ff2658d1.css">
   </head>
   <body>
     <div id="app"></div>
@@ -17,7 +18,7 @@
 
     <script>
       window.csrf_token = '{{ frappe.session.csrf_token }}'
-      window.document.title = '{{ abbr }}'
+      window.document.title = '{{ abbr }}' || 'Portal Siswa'
       let link = document.querySelector("link[rel~='icon']");
       if (!link) {
         link = document.createElement('link');
@@ -26,6 +27,6 @@
       }
       link.href = '{{ logo }}'
     </script>
-
+    
   </body>
 </html>

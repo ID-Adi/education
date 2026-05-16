@@ -2,64 +2,75 @@
   <Dialog
     v-model="showProfileDialog"
     :options="{
-      title: 'Profile',
+      title: 'Profil',
       size: 'xl',
     }"
   >
     <template #body-content>
       <div class="text-base">
         <div class="flex flex-col gap-4">
+          <!-- Header -->
           <div
-            class="flex items-center border-b border-solid border-lightGray pb-4 gap-2"
+            class="flex items-center gap-3 border-b border-primary-100 pb-4"
           >
             <Avatar
               size="3xl"
-              class="h-12 w-12"
+              class="h-14 w-14 ring-2 ring-primary-100"
               :label="studentInfo.student_name"
               :image="studentInfo.image || null"
             />
-            <div class="flex flex-col ml-2 gap-1">
-              <p class="text-lg font-semibold">
+            <div class="flex flex-col gap-0.5">
+              <p class="text-base font-semibold text-gray-900 md:text-lg">
                 {{ studentInfo.student_name }}
               </p>
-              <p class="text-gray-600">{{ studentInfo.student_email_id }}</p>
-            </div>
-          </div>
-          <div>
-            <div class="flex gap-4">
-              <div
-                v-for="section in infoFormat"
-                :key="section.section"
-                class="flex-1 flex flex-col gap-4"
-              >
-                <div v-for="field in section.fields" :key="field.label">
-                  <div
-                    class="flex items-center"
-                    v-if="field.label !== 'Address'"
-                  >
-                    <p class="w-1/2 text-sm text-gray-600">
-                      {{ field.label }}:&nbsp;
-                    </p>
-                    <p class="w-1/2 text-gray-900">{{ field.value }}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center">
-              <p class="w-[32%] text-sm text-gray-600">
-                {{ infoFormat[0].fields[3].label }}:&nbsp;
-              </p>
-              <p class="w-full text-gray-900">
-                {{ infoFormat[0].fields[3].value }}
+              <p class="text-sm text-gray-500">
+                {{ studentInfo.student_email_id }}
               </p>
             </div>
           </div>
 
+          <!-- Info -->
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div
+              v-for="section in infoFormat"
+              :key="section.section"
+              class="flex flex-col gap-3"
+            >
+              <div
+                v-for="field in section.fields.filter(
+                  (f) => f.label !== 'Alamat'
+                )"
+                :key="field.label"
+                class="flex flex-col gap-0.5"
+              >
+                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
+                  {{ field.label }}
+                </p>
+                <p class="text-sm text-gray-800">
+                  {{ field.value || '–' }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address full width -->
+          <div class="flex flex-col gap-0.5 border-t border-primary-100 pt-3">
+            <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
+              {{ infoFormat[0].fields[3].label }}
+            </p>
+            <p class="text-sm text-gray-800">
+              {{ infoFormat[0].fields[3].value || '–' }}
+            </p>
+          </div>
+
+          <!-- Disclaimer -->
           <div
-            class="flex items-center bg-gray-50 p-2 text-gray-600 text-sm rounded-md"
+            class="flex items-center gap-2 rounded-md bg-primary-50 px-3 py-2 text-sm text-primary-700"
           >
-            <FeatherIcon name="info" class="h-4 mr-2" />
-            In case of any incorrect details, please contact the school admin.
+            <FeatherIcon name="info" class="h-4 w-4 flex-shrink-0" />
+            <span>
+              Jika ada data yang tidak sesuai, silakan hubungi admin sekolah.
+            </span>
           </div>
         </div>
       </div>
@@ -82,19 +93,19 @@ const infoFormat = [
     section: 'section 1',
     fields: [
       {
-        label: 'Mobile Number',
+        label: 'Nomor HP',
         value: studentInfo.student_mobile_number,
       },
       {
-        label: 'Joining Date',
+        label: 'Tanggal Bergabung',
         value: studentInfo.joining_date,
       },
       {
-        label: 'Date of Birth',
+        label: 'Tanggal Lahir',
         value: studentInfo.date_of_birth,
       },
       {
-        label: 'Address',
+        label: 'Alamat',
         value: [
           studentInfo?.address_line_1,
           studentInfo?.address_line_2,
@@ -113,15 +124,15 @@ const infoFormat = [
     section: 'section 2',
     fields: [
       {
-        label: 'Blood Group',
+        label: 'Golongan Darah',
         value: studentInfo.blood_group,
       },
       {
-        label: 'Gender',
+        label: 'Jenis Kelamin',
         value: studentInfo.gender,
       },
       {
-        label: 'Nationality',
+        label: 'Kewarganegaraan',
         value: studentInfo.nationality,
       },
     ],

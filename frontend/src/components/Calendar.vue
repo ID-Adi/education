@@ -1,157 +1,273 @@
 <template>
-  <div class="p-5 h-full">
-    <!-- actions buttons for calendar -->
-
-    <!-- left side  -->
-    <!-- Year, Month & Current Program and Dropdown -->
-    <!-- right side -->
-    <!-- Increment and Decrement Button, View change button default is months or can be set via props! -->
-
-    <div class="flex justify-between mb-2">
-      <span class="text-xl font-medium">
-        {{ getMonth() + ', ' + currentYear }}</span
-      >
-      <div class="flex gap-x-1">
-        <!-- <button class="border-2 border-green-500 p-2">Previous</button> -->
-        <Button
+  <div class="flex h-full w-full flex-col p-3 md:p-5">
+    <!-- Header navigasi bulan -->
+    <div
+      class="mb-3 flex items-center justify-between rounded-xl border border-primary-100 bg-white px-3 py-2 shadow-soft"
+    >
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="rounded-md p-1.5 text-gray-600 transition-colors hover:bg-primary-50 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-400"
+          aria-label="Bulan sebelumnya"
           @click="decrementMonth"
-          variant="ghost"
-          class="h-4 w-4"
-          icon="chevron-left"
-        />
-        <Button
+        >
+          <ChevronLeft class="h-4 w-4" />
+        </button>
+        <span class="text-sm font-semibold text-primary-700 md:text-base">
+          {{ getMonth() }} {{ currentYear }}
+        </span>
+        <button
+          type="button"
+          class="rounded-md p-1.5 text-gray-600 transition-colors hover:bg-primary-50 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-400"
+          aria-label="Bulan berikutnya"
           @click="incrementMonth"
-          variant="ghost"
-          class="h-4 w-4"
-          icon="chevron-right"
-        />
+        >
+          <ChevronRight class="h-4 w-4" />
+        </button>
       </div>
+
+      <!-- Toggle view (mobile only) -->
+      <div class="flex md:hidden">
+        <button
+          type="button"
+          class="rounded-md px-2 py-1 text-xs font-medium transition-colors"
+          :class="
+            mobileView === 'agenda'
+              ? 'bg-primary-50 text-primary-700'
+              : 'text-gray-500 hover:text-primary-700'
+          "
+          @click="mobileView = 'agenda'"
+        >
+          Agenda
+        </button>
+        <button
+          type="button"
+          class="rounded-md px-2 py-1 text-xs font-medium transition-colors"
+          :class="
+            mobileView === 'grid'
+              ? 'bg-primary-50 text-primary-700'
+              : 'text-gray-500 hover:text-primary-700'
+          "
+          @click="mobileView = 'grid'"
+        >
+          Grid
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="hidden rounded-md border border-primary-200 bg-white px-2.5 py-1 text-xs font-medium text-primary-700 transition-colors hover:bg-primary-50 md:inline-flex"
+        @click="goToToday"
+      >
+        Hari ini
+      </button>
     </div>
 
-    <div class="h-[92%] min-h-[600px] min-w-[600px]">
-      <!-- Day List -->
-      <div class="grid grid-cols-7 w-full pb-2">
-        <span
-          v-for="day in daysList"
-          class="text-center text-gray-600 font-normal text-sm"
-          >{{ day }}</span
-        >
+    <!-- View utama -->
+    <div class="flex-1 overflow-y-auto">
+      <!-- Mobile Agenda -->
+      <div
+        v-if="mobileView === 'agenda'"
+        class="space-y-3 md:hidden"
+      >
+        <template v-if="agendaList.length > 0">
+          <div
+            v-for="group in agendaList"
+            :key="group.date"
+            class="rounded-xl border border-primary-100 bg-white p-3 shadow-soft"
+          >
+            <div class="mb-2 flex items-center gap-2">
+              <span
+                class="flex h-9 w-9 flex-col items-center justify-center rounded-lg bg-primary-50 text-primary-700"
+              >
+                <span class="text-[10px] font-medium uppercase leading-none">
+                  {{ formatDayShort(group.date) }}
+                </span>
+                <span class="text-sm font-bold leading-none">
+                  {{ formatDayNumber(group.date) }}
+                </span>
+              </span>
+              <span class="text-sm font-medium text-gray-700">
+                {{ formatFullDate(group.date) }}
+              </span>
+            </div>
+            <div class="space-y-2">
+              <CalendarEvent
+                v-for="ev in group.events"
+                :key="ev.name + group.date"
+                :event="ev"
+                :date="parseToDate(group.date)"
+                class="cursor-pointer"
+              />
+            </div>
+          </div>
+        </template>
+        <MissingData
+          v-else
+          icon="calendar"
+          title="Belum ada jadwal"
+          subtitle="Jadwal untuk bulan ini akan muncul di sini."
+        />
       </div>
 
-      <!-- Date Grid -->
+      <!-- Grid Bulan (desktop selalu, mobile jika dipilih) -->
       <div
-        class="grid grid-cols-7 border-t-[1px] border-l-[1px] h-full w-full grid-rows-6"
+        :class="mobileView === 'grid' ? 'block' : 'hidden md:block'"
+        class="h-full"
       >
+        <!-- Header hari -->
+        <div class="grid w-full grid-cols-7 pb-2">
+          <span
+            v-for="day in daysList"
+            :key="day"
+            class="text-center text-xs font-medium text-gray-500 md:text-sm"
+          >
+            {{ day }}
+          </span>
+        </div>
+
+        <!-- Grid tanggal -->
         <div
-          v-for="date in currentMonthDates"
-          class="border-r-[1px] border-b-[1px] border-gray-200"
+          class="grid h-[calc(100%-2rem)] min-h-[420px] grid-cols-7 grid-rows-6 overflow-hidden rounded-xl border border-l border-t border-primary-100 bg-white"
         >
           <div
-            class="flex justify-center h-full font-normal mx-2"
-            :class="currentMonthDate(date) ? 'text-gray-500' : 'text-gray-200'"
+            v-for="(date, idx) in currentMonthDates"
+            :key="idx"
+            class="border-b border-r border-primary-100"
           >
             <div
-              v-if="currentMonthDate(date)"
-              class="relative flex flex-col items-center w-full overflow-y-auto"
+              class="flex h-full min-h-[60px] flex-col px-1 py-1 md:min-h-[88px]"
+              :class="
+                currentMonthDate(date)
+                  ? 'bg-white'
+                  : 'bg-primary-50/30 text-gray-300'
+              "
             >
-              <span
-                class="py-1 sticky top-0 bg-white w-full text-center z-10"
-                :class="
-                  date.toDateString() === new Date().toDateString() &&
-                  'font-bold'
-                "
+              <div class="flex items-start justify-between">
+                <span
+                  class="text-[11px] md:text-xs"
+                  :class="
+                    isToday(date)
+                      ? 'flex h-5 w-5 items-center justify-center rounded-full bg-primary-500 font-bold text-white'
+                      : currentMonthDate(date)
+                      ? 'font-medium text-gray-700'
+                      : 'text-gray-300'
+                  "
+                >
+                  {{ date.getDate() }}
+                </span>
+              </div>
+              <div
+                v-if="currentMonthDate(date)"
+                class="mt-1 flex flex-1 flex-col gap-1 overflow-y-auto"
               >
-                {{ date.getDate() }}
-              </span>
-
-              <div class="w-full">
                 <CalendarEvent
                   v-for="calendarEvent in parsedData[parseDate(date)]"
+                  :key="calendarEvent.name"
                   :event="calendarEvent"
                   :date="date"
-                  class="mb-2 cursor-pointer w-full"
+                  class="cursor-pointer"
                   :draggable="false"
-                  :key="calendarEvent.name"
                 />
               </div>
             </div>
-            <span v-else>{{
-              shortMonthList[date.getMonth()] + ' ' + date.getDate()
-            }}</span>
           </div>
         </div>
       </div>
-      <!-- <div class=" w-20 h-20 bg-orange-400 absolute top-[212px] left">
-				
-			</div> -->
     </div>
   </div>
 </template>
+
 <script setup>
-import { getCalendarDates } from '../utils'
+import { getCalendarDates, groupBy } from '../utils'
 import { computed, ref } from 'vue'
 import CalendarEvent from './CalendarEvent.vue'
-import { FeatherIcon, Button } from 'frappe-ui'
-import { groupBy } from '@/utils'
+import MissingData from './MissingData.vue'
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 
 const props = defineProps({
   events: {
-    type: Object,
+    type: Array,
     required: false,
+    default: () => [],
   },
 })
 
-let currentMonth = ref(new Date().getMonth())
-let currentYear = ref(new Date().getFullYear())
+const currentMonth = ref(new Date().getMonth())
+const currentYear = ref(new Date().getFullYear())
+const mobileView = ref('agenda') // 'agenda' | 'grid'
 
-let monthList = [
-  'January',
-  'February',
-  'March',
+const monthList = [
+  'Januari',
+  'Februari',
+  'Maret',
   'April',
-  'May',
-  'June',
-  'July',
-  'August',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
   'September',
-  'October',
+  'Oktober',
   'November',
-  'December',
+  'Desember',
 ]
 
-let shortMonthList = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-]
+const daysList = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
 
-let daysList = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const currentMonthDates = computed(() =>
+  getCalendarDates(currentMonth.value, currentYear.value)
+)
 
-let currentMonthDates = computed(() => {
-  let allDates = getCalendarDates(currentMonth.value, currentYear.value)
-  return allDates
+const parsedData = computed(() =>
+  groupBy(props.events || [], (row) => row.date)
+)
+
+const agendaList = computed(() => {
+  // Hanya event di bulan & tahun terpilih, urutkan tanggal asc
+  const all = (props.events || []).filter((ev) => {
+    const d = parseToDate(ev.date)
+    return (
+      d &&
+      d.getMonth() === currentMonth.value &&
+      d.getFullYear() === currentYear.value
+    )
+  })
+  const grouped = groupBy(all, (row) => row.date)
+  return Object.keys(grouped)
+    .sort()
+    .map((date) => ({ date, events: grouped[date] }))
 })
-
-let parsedData = computed(() => groupBy(props.events, (row) => row.date))
 
 function parseDate(date) {
   let dd = date.getDate()
   let mm = date.getMonth() + 1
   let yyyy = date.getFullYear()
-
   if (dd < 10) dd = '0' + dd
   if (mm < 10) mm = '0' + mm
-
   return `${yyyy}-${mm}-${dd}`
+}
+
+function parseToDate(dateStr) {
+  if (!dateStr) return null
+  const parts = String(dateStr).split('-')
+  if (parts.length !== 3) return null
+  return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+}
+
+function formatDayShort(dateStr) {
+  const d = parseToDate(dateStr)
+  if (!d) return ''
+  return daysList[d.getDay()]
+}
+function formatDayNumber(dateStr) {
+  const d = parseToDate(dateStr)
+  if (!d) return ''
+  return d.getDate()
+}
+function formatFullDate(dateStr) {
+  const d = parseToDate(dateStr)
+  if (!d) return dateStr
+  return `${daysList[d.getDay()]}, ${d.getDate()} ${monthList[d.getMonth()]} ${d.getFullYear()}`
 }
 
 function getMonth() {
@@ -174,8 +290,21 @@ function decrementMonth() {
   }
 }
 
+function goToToday() {
+  const now = new Date()
+  currentMonth.value = now.getMonth()
+  currentYear.value = now.getFullYear()
+}
+
 function currentMonthDate(date) {
   return date.getMonth() === currentMonth.value
+}
+
+function isToday(date) {
+  return (
+    date.toDateString() === new Date().toDateString() &&
+    currentMonthDate(date)
+  )
 }
 </script>
 

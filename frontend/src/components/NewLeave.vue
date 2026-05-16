@@ -1,26 +1,34 @@
 <template lang="">
   <div class="flex flex-col gap-4">
     <div v-for="section in allFields" :key="section.section">
-      <div class="grid grid-cols-1 gap-4">
+      <h4
+        v-if="section.title"
+        class="mb-2 text-xs font-semibold uppercase tracking-wide text-primary-700"
+      >
+        {{ section.title }}
+      </h4>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div
           v-for="field in section.fields"
           :key="field.name"
-          :class="field.hidden && 'hidden'"
+          :class="[field.hidden && 'hidden', field.full && 'md:col-span-2']"
         >
-          <div class="mb-2 text-sm text-gray-600">{{ field.label }}</div>
+          <div class="mb-1.5 text-sm font-medium text-gray-700">
+            {{ field.label }}
+          </div>
           <FormControl
             v-if="field.type === 'select'"
             type="select"
             :options="field.options"
             v-model="newLeave[field.name]"
             :default="field.default"
-            @change="(e) => field.change(e.target.value)"
+            @change="(e) => field.change && field.change(e.target.value)"
           />
           <div v-else-if="field.type === 'date'">
             <FormControl
               type="date"
               v-model="newLeave[field.name]"
-              @change="(e) => field.change(e.target.value)"
+              @change="(e) => field.change && field.change(e.target.value)"
             />
             <ErrorMessage
               v-if="isBeforeError && field.name === 'from_date'"
@@ -73,11 +81,11 @@ function setErrorMessage(diff = 0, dateType) {
   if (diff < 0) {
     if (dateType === 'from_date') {
       isBeforeError.value = true
-      errorMessage.value = 'From Date must be before To Date'
+      errorMessage.value = 'Tanggal Mulai harus sebelum Tanggal Selesai'
       newLeave.total_days = 0
     } else if (dateType === 'to_date') {
       isAfterError.value = true
-      errorMessage.value = 'To Date must be after From Date'
+      errorMessage.value = 'Tanggal Selesai harus setelah Tanggal Mulai'
       newLeave.total_days = 0
     }
   } else {
@@ -89,47 +97,52 @@ function setErrorMessage(diff = 0, dateType) {
 
 const allFields = [
   {
-    section: 'Leave Details',
+    section: 'student',
+    title: 'Detail Izin',
     fields: [
       {
-        label: 'Student',
+        label: 'Siswa',
         name: 'student',
         type: 'data',
         readonly: true,
+        full: true,
       },
     ],
   },
   {
-    section: 'Date Details',
+    section: 'date',
+    title: 'Detail Tanggal',
     fields: [
       {
-        label: 'From Date',
+        label: 'Tanggal Mulai',
         name: 'from_date',
         type: 'date',
-        change: (value) => {
+        change: () => {
           let date_diff = getDateDiff(newLeave.from_date, newLeave.to_date)
           setErrorMessage(date_diff, 'from_date')
         },
       },
       {
-        label: 'To Date',
+        label: 'Tanggal Selesai',
         name: 'to_date',
         type: 'date',
-        change: (value) => {
+        change: () => {
           let date_diff = getDateDiff(newLeave.from_date, newLeave.to_date)
           setErrorMessage(date_diff, 'to_date')
         },
       },
       {
-        label: 'Total Days',
+        label: 'Total Hari',
         name: 'total_days',
         type: 'number',
         readonly: true,
       },
       {
-        label: 'Reason',
+        label: 'Alasan',
         name: 'reason',
         type: 'textarea',
+        full: true,
+        placeholder: 'Tuliskan alasan izin...',
       },
     ],
   },
